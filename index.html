@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parol bo'yicha autentifikatsiyalashga hujumlar - Amaliy dars</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="matrix-canvas"></canvas>
+  <div class="bg-orbit bg-orbit--one"></div>
+  <div class="bg-orbit bg-orbit--two"></div>
+  <div class="bg-orbit bg-orbit--three"></div>
+  <header class="top-bar">
+    <div class="logo">Kriptografik protokollar</div>
+    <nav class="nav">
+      <button class="nav__item" data-section="intro">Kirish</button>
+      <button class="nav__item" data-section="attacks">Hujum turlari</button>
+      <button class="nav__item" data-section="lab">Amaliy laboratoriya</button>
+      <button class="nav__item" data-section="quiz">Mini test</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h2>Modullar</h2>
+      <ul>
+        <li data-section="overview" class="sidebar__item sidebar__item--active">1. Umumiy ma'lumotlar</li>
+        <li data-section="intro" class="sidebar__item">2. Kirish</li>
+        <li data-section="attacks" class="sidebar__item">3. Hujumlar tushunchasi</li>
+        <li data-section="offline" class="sidebar__item">4. Offline hujumlar</li>
+        <li data-section="online" class="sidebar__item">5. Online hujumlar</li>
+        <li data-section="protocols" class="sidebar__item">6. Kriptografik protokollar</li>
+        <li data-section="phishing" class="sidebar__item">7. Phishing & ijtimoiy muhandislik</li>
+        <li data-section="defense" class="sidebar__item">8. Himoya usullari</li>
+        <li data-section="lab" class="sidebar__item">9. Laboratoriya</li>
+        <li data-section="quiz" class="sidebar__item">10. Mini test</li>
+      </ul>
+    </aside>
+
+    <section class="content">
+      <!-- Umumiy ma'lumotlar -->
+      <section id="overview" class="card section section--active">
+        <section class="course-intro">
+          <div class="course-intro__left">
+            <h2 class="course-intro__title">Fan: Kriptografik protokollar (amaliy)</h2>
+            <p class="course-intro__topic"><strong>Mavzu:</strong> Parol bo'yicha autentifikatsiyalashga hujumlar</p>
+            <p class="course-intro__text">
+              Bu darsda siz parolga asoslangan autentifikatsiya qanday ishlashini,
+              unga qaysi hujumlar amalga oshirilishini va bu hujumlar kriptografik protokollarga
+              (TLS, PAKE, Kerberos, SSH) qanday ta'sir qilishini amaliy misollar orqali o'rganasiz.
+            </p>
+          </div>
+          <div class="course-intro__right">
+            <div class="course-visual">
+              <div class="course-visual__icon">HK</div>
+              <div class="course-visual__body">
+                <div class="course-visual__title">Hujumchi ko'zi bilan</div>
+                <div class="course-visual__text">
+                  Parolni kim va qanday usullar bilan buzishga harakat qilishi, brute-force va
+                  phishing kabi real senariylar.
+                </div>
+              </div>
+            </div>
+            <div class="course-visual">
+              <div class="course-visual__icon">SV</div>
+              <div class="course-visual__body">
+                <div class="course-visual__title">Server ko'zi bilan</div>
+                <div class="course-visual__text">
+                  Parolni qanday saqlash, xeshlash va protokollar orqali almashish
+                  xavfsiz bo'lishi uchun nimalar qilish kerak.
+                </div>
+              </div>
+            </div>
+            <div class="course-visual">
+              <div class="course-visual__icon">PR</div>
+              <div class="course-visual__body">
+                <div class="course-visual__title">Protokollar darajasida</div>
+                <div class="course-visual__text">
+                  TLS login, PAKE/SRP, Kerberos va SSH kabi protokollarda parol
+                  qanday rol o'ynashi va qayerda himoya kuchaytirilgani.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="protocol-definition">
+          <div class="protocol-definition__col">
+            <h3>Kriptografik protokol nima?</h3>
+            <p>
+              Qisqacha aytganda, protokol bu <strong>kompyuterlar (yoki foydalanuvchi va server)</strong> o'rtasida
+              ma'lumot almashish uchun kelishilgan <strong>qoidalar va ketma-ket qadamlar</strong> to'plamidir.
+            </p>
+            <ul class="bullet">
+              <li><strong>Ishtirokchilar</strong> – kimlar gaplashayapti? (foydalanuvchi, server, autentifikatsiya serveri)</li>
+              <li><strong>Xabarlar</strong> – qaysi ma'lumotlar yuboriladi? (login, parol xeshi, token va h.k.)</li>
+              <li><strong>Qoidalar</strong> – qaysi tartibda yuboriladi? (1-qadam: salomlashish, 2-qadam: parolni tekshirish ...)</li>
+              <li><strong>Maqsad</strong> – oxirida nima olinadi? (faqat haqiqiy foydalanuvchi kirganiga ishonch)</li>
+            </ul>
+          </div>
+          <div class="protocol-definition__col">
+            <h3>Kundalik hayotdan o'xshashlik</h3>
+            <p>
+              Universitetga kirishda yo'lakdagi qo'riqchi bilan "protokol"ni tasavvur qiling:
+            </p>
+            <ol class="numbered">
+              <li>Siz student kartangizni ko'rsatasiz.</li>
+              <li>Qo'riqchi kartadagi ism va rasmani tekshiradi.</li>
+              <li>Agar hammasi mos bo'lsa, sizni ichkariga qo'yadi.</li>
+            </ol>
+            <p>
+              Kompyuter tarmoqlarida ham xuddi shunday: foydalanuvchi parol yuboradi, server uni protokol
+              qoidalariga ko'ra tekshiradi va faqat to'g'ri bo'lganda resurslarga ruxsat beradi.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kirish -->
+      <section id="intro" class="card section">
+        <div class="hero-header">
+          <div class="hero-badge">Interaktiv parol laboratoriyasi</div>
+          <h1>Parol bo'yicha hujumlar va himoya</h1>
+          <p class="lead">
+            Bu sahifada biz birgalikda real vaqtda
+            <strong>brute-force</strong>, <strong>dictionary</strong>, <strong>online hujumlar</strong> va
+            <strong>phishing</strong> misollarini ko'ramiz hamda ularga qarshi qanday himoyalanishni o'rganamiz.
+          </p>
+        </div>
+        <div class="grid grid--2 hero-grid">
+          <div>
+            <h2>Nega bu mavzu siz uchun muhim?</h2>
+            <ul class="checklist">
+              <li>Zaif parolni qanchalik tez buzish mumkinligini ko'rish</li>
+              <li>Offline va online hujumlarni vizual solishtirish</li>
+              <li>Phishing xabarlarini tanib olish ko'nikmasini shakllantirish</li>
+              <li>O'zingiz uchun kuchli va xavfsiz parol tanlashni o'rganish</li>
+            </ul>
+          </div>
+          <div class="hero-shortcuts">
+            <p class="hero-shortcuts__title">Mavzuni o'rganish uchun quyidagi bloklar bo'yicha yuring:</p>
+            <div class="hero-shortcuts__grid">
+              <button class="hero-card" data-section="offline">
+                <span class="hero-card__title">Brute-force laboratoriya</span>
+                <span class="hero-card__subtitle">Parol uzunligi va alfavit ta'siri</span>
+              </button>
+              <button class="hero-card" data-section="online">
+                <span class="hero-card__title">Online hujumlar</span>
+                <span class="hero-card__subtitle">Rate-limit va credential stuffing</span>
+              </button>
+              <button class="hero-card" data-section="phishing">
+                <span class="hero-card__title">Phishing senariy</span>
+                <span class="hero-card__subtitle">Guruh bo'lib tahlil qilish</span>
+              </button>
+              <button class="hero-card" data-section="lab">
+                <span class="hero-card__title">Zaif login formasi</span>
+                <span class="hero-card__subtitle">Amaliy zaifliklarni muhokama</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="stats-strip">
+          <div class="stat-card">
+            <span class="stat-card__number" data-target="1000000">0</span>
+            <span class="stat-card__label">2024-yilgacha sizib chiqqan parollar soni (mln, demo)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__number" data-target="8">0</span>
+            <span class="stat-card__label">O'rtacha foydalanuvchi qayta ishlatadigan parollar soni</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__number" data-target="12">0</span>
+            <span class="stat-card__label">Kuchli parol uchun minimal tavsiya etilgan uzunlik (belgi)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__number" data-target="2">0</span>
+            <span class="stat-card__label">Himoya qatlamlari: parol + ko'p faktorli autentifikatsiya</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hujumlar umumiy -->
+      <section id="attacks" class="card section">
+        <h2>Parolga hujumlar: katta rasm</h2>
+        <div class="pill-row">
+          <span class="pill pill--offline">Offline hujumlar</span>
+          <span class="pill pill--online">Online hujumlar</span>
+          <span class="pill pill--social">Ijtimoiy muhandislik</span>
+        </div>
+        <div class="grid grid--3 attacks-grid">
+          <div class="info-block info-block--accent">
+            <h3>Ma'lumot sizib chiqishi</h3>
+            <p>Ko'p real hujumlarda avval boshqa servisdan parol xeshlar bazasi yoki tayyor
+              login-parol juftliklari o'g'irlanadi. Keyin ular boshqa saytlar uchun ham sinab ko'riladi.</p>
+          </div>
+          <div class="info-block">
+            <h3>Offline vs online</h3>
+            <p>Offline hujumda hujumchi o'z kompyuterida cheksiz marta sinaydi, online hujumda esa
+              har bir urinish server tomonidan cheklanadi, loglanadi va ko'rinadi.</p>
+          </div>
+          <div class="info-block">
+            <h3>Ijtimoiy muhandislik</h3>
+            <p>Texnik zaiflikdan ko'ra tez-tez uchraydi. Foydalanuvchini aldab parolni o'zi kiritishga
+              majbur qilish (phishing, soxta qo'ng'iroq va h.k.).</p>
+          </div>
+        </div>
+        <div class="attack-flow">
+          <h3>Hujum oqimi simulyatori</h3>
+          <p class="attack-flow__intro">
+            Quyidagi bosqichlarni bosing. Har bir bosqichda parol qayerda va nima uchun zaiflashishini
+            vizual tarzda tushuntiring.
+          </p>
+          <div class="attack-flow__steps">
+            <button class="attack-step attack-step--active" data-step="user">1. Foydalanuvchi parol yaratadi</button>
+            <button class="attack-step" data-step="storage">2. Server parolni saqlaydi</button>
+            <button class="attack-step" data-step="offline">3. Offline hujum</button>
+            <button class="attack-step" data-step="online">4. Online hujum</button>
+          </div>
+          <div class="attack-flow__panel" id="attack-flow-panel">
+            <!-- Matn JS orqali to'ldiriladi -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Offline hujumlar -->
+      <section id="offline" class="card section">
+        <h2>Offline hujumlar: brute-force va lug'at hujumi</h2>
+        <div class="grid grid--2">
+          <div>
+            <h3>Brute-force (to'liq qidiruv)</h3>
+            <p>Parol barcha mumkin bo'lgan kombinatsiyalarni birma-bir tekshirish orqali topiladi.</p>
+            <ul class="bullet">
+              <li>Kuchli hisoblash resurslari talab qilinadi</li>
+              <li>Qisqa va oddiy parollar juda tez topiladi</li>
+              <li>Murakkab, uzun parollar eksponensial sekinlashuvga olib keladi</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Lug'at hujumi</h3>
+            <p>Oldindan tayyorlangan eng ko'p ishlatiladigan parollar ro'yxati (dictionary) bo'yicha tekshirish.</p>
+            <ul class="bullet">
+              <li>"123456", "password", "qwerty" kabi parollar darhol topiladi</li>
+              <li>Brute-force dan tezroq, chunki fazo kichikroq</li>
+              <li>Shaxsiylashtirilgan lug'atlar (ism, sana) xavfni oshiradi</li>
+            </ul>
+          </div>
+        </div>
+        <div class="simulator">
+          <h3>Oddiy brute-force simulyatori</h3>
+          <p>Parol uzunligi va belgilar to'plamini tanlang, taxminiy vaqt qanday o'zgarishini kuzating.</p>
+          <div class="controls">
+            <label>Parol uzunligi:
+              <input type="range" id="bf-length" min="4" max="14" value="8">
+              <span id="bf-length-value">8</span> ta belgi
+            </label>
+            <label>Belgilar to'plami:
+              <select id="bf-alphabet">
+                <option value="26">faqat kichik harflar (26)</option>
+                <option value="52">kichik+katta harflar (52)</option>
+                <option value="62">harf+raqam (62)</option>
+                <option value="95">harf+raqam+belgilar (~95)</option>
+              </select>
+            </label>
+          </div>
+          <div class="result-box">
+            <p>Jami kombinatsiyalar: <span id="bf-space"></span></p>
+            <p>Agar soniyasiga <strong>10<sup>9</sup></strong> ta sinov qilinsa, taxminiy vaqt:
+              <span id="bf-time"></span></p>
+          </div>
+        </div>
+        <div class="password-lab">
+          <h3>Parolingizni sinab ko'ring (lokal hisob-kitob)</h3>
+          <p class="password-lab__hint">
+            Parol brauzer ichida tahlil qilinadi va hech qayerga yuborilmaydi. Bu faqat ko'rgazmali misol.
+          </p>
+          <label class="password-lab__field">Parol:
+            <input type="password" id="pw-input" placeholder="Masalan: UzUni2026!">
+          </label>
+          <div class="pw-meter">
+            <div class="pw-meter__bar" id="pw-meter-bar"></div>
+          </div>
+          <p class="pw-meter__label" id="pw-meter-label">Holat: parol kiritilmagan</p>
+          <p class="pw-meter__time" id="pw-meter-time"></p>
+        </div>
+        <div class="code-section">
+          <h3>Python: kichik brute-force misoli</h3>
+          <p class="code-explain">
+            Bu dastur kichik alfavit (`abc123`) bo'yicha 1 dan 4 belgigacha bo'lgan barcha parollarni sinab ko'radi va
+            maqsad parol <code>a1c</code> topilgunga qadar urinishlar sonini hisoblaydi.
+          </p>
+          <button class="code-run" data-demo="bf-python">JS orqali shu misolni ishga tushirish</button>
+          <pre class="code-block"><code class="language-python">import itertools
+
+alphabet = "abc123"
+max_len = 4
+target_password = "a1c"
+tries = 0
+
+found = None
+for length in range(1, max_len + 1):
+    for candidate_tuple in itertools.product(alphabet, repeat=length):
+        candidate = "".join(candidate_tuple)
+        tries += 1
+        if candidate == target_password:
+            found = candidate
+            break
+    if found:
+        break
+
+print(f"Topilgan parol: {found!r}, jami urinishlar: {tries}")</code></pre>
+          <pre id="bf-python-output" class="code-output"></pre>
+
+          <h3>Python: lug'at (dictionary) hujumi misoli</h3>
+          <p class="code-explain">
+            Bu misolda oldindan tayyorlangan eng ko'p ishlatiladigan parollar ro'yxati bo'yicha <code>target</code>
+            parol qidiriladi. Topilganida "zaif parol" sifatida chiqariladi. Bu brute-force dan tezroq hujum turini
+            ko'rsatadi.
+          </p>
+          <button class="code-run" data-demo="dict-python">JS orqali shu misolni ishga tushirish</button>
+          <pre class="code-block"><code class="language-python">common_passwords = [
+    "123456", "password", "qwerty", "iloveyou", "admin", "welcome"
+]
+
+target = "qwerty"
+
+for p in common_passwords:
+    print("Tekshirilmoqda:", p)
+    if p == target:
+        print("Topildi! Zaif parol:", p)
+        break
+else:
+    print("Lug'atdagi parollar orasida topilmadi.")</code></pre>
+          <pre id="dict-python-output" class="code-output"></pre>
+        </div>
+      </section>
+
+      <!-- Online hujumlar -->
+      <section id="online" class="card section">
+        <h2>Online hujumlar: credential stuffing va rate-limit</h2>
+        <div class="grid grid--2">
+          <div>
+            <h3>Credential stuffing</h3>
+            <p>Boshqa servisdan o'g'irlangan login-parol juftliklarini avtomatik ravishda sinab ko'rish.</p>
+            <ul class="bullet">
+              <li>Foydalanuvchi parolni bir necha saytda qayta ishlatsa, xavf juda yuqori</li>
+              <li>Botnet orqali ko'plab IP-manzillardan sinov o'tkaziladi</li>
+              <li>Ko'p faktorli autentifikatsiya bunday hujumga juda kuchli zid turadi</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Online brute-force</h3>
+            <p>Har bir parol urinishini real xizmatga yuborish. Rate-limit va bloklash mexanizmlari
+              buni sezilarli sekinlashtiradi.</p>
+            <ul class="bullet">
+              <li>Kirish urinishlari sanog'i cheklanadi</li>
+              <li>CAPTCHA va vaqtinchalik bloklashlardan foydalaniladi</li>
+              <li>Login xabarlaridan (error message) ortiqcha ma'lumot bermaslik muhim</li>
+            </ul>
+          </div>
+        </div>
+        <div class="simulator">
+          <h3>Rate-limit simulyatori</h3>
+          <p>Bir foydalanuvchi uchun ruxsat etilgan maksimal urinish sonini tanlang va hujumchi rejalashtirayotgan
+            urinishlar sonini yozing. Natijaga qarab, qancha urinish servergacha yetishini ko'rasiz.</p>
+          <div class="controls">
+            <label>Ruxsat etilgan urinishlar:
+              <input type="number" id="rl-attempts" min="3" max="20" value="5">
+            </label>
+            <label>Hujumchining rejalashtirilgan urinishlari:
+              <input type="number" id="rl-attacker" min="10" max="1000" value="200">
+            </label>
+            <button id="rl-run">Hisoblash</button>
+          </div>
+          <div class="result-box">
+            <p><strong>Bloklangan urinishlar foizi:</strong> <span id="rl-blocked"></span></p>
+            <p id="rl-explain"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Protokollar bilan bog'lanishi -->
+      <section id="protocols" class="card section">
+        <h2>Bu hujumlar qaysi kriptografik protokollarda uchraydi?</h2>
+        <p class="lead">
+          Parollar alohida o'zi ishlatilmaydi. Ular ko'pincha kriptografik protokollar ichida qo'llaniladi.
+          Quyidagi protokollar parolga tayanadi va siz ularni kundalik hayotda ko'rasiz.
+        </p>
+        <div class="proto-grid">
+          <button class="proto-card proto-card--active" data-proto="tls">
+            <span class="proto-card__title">TLS / HTTPS login</span>
+            <span class="proto-card__tag">Brauzer orqali saytga kirish</span>
+          </button>
+          <button class="proto-card" data-proto="pake">
+            <span class="proto-card__title">PAKE / SRP kabi protokollar</span>
+            <span class="proto-card__tag">Parolni oshkor qilmasdan kelishuv</span>
+          </button>
+          <button class="proto-card" data-proto="kerberos">
+            <span class="proto-card__title">Kerberos</span>
+            <span class="proto-card__tag">Korporativ tarmoqlarda SSO</span>
+          </button>
+          <button class="proto-card" data-proto="ssh">
+            <span class="proto-card__title">SSH va serverga masofaviy kirish</span>
+            <span class="proto-card__tag">Parol o'rniga kalitlardan foydalanish</span>
+          </button>
+        </div>
+        <div class="proto-panel" id="proto-panel">
+          <!-- Matn JS orqali to'ldiriladi -->
+        </div>
+        <div class="proto-diagram" id="proto-diagram">
+          <!-- Diagramma JS orqali to'ldiriladi -->
+        </div>
+        <div class="proto-facts">
+          <h3>Esda qoladigan uchta fikr</h3>
+          <ul class="checklist">
+            <li>HTTPS (TLS) — siz kiritgan parolni tarmoqdagi tinglashdan himoya qiladi, lekin zaif parolning o'zini
+              kuchli qilib qo'ymaydi.</li>
+            <li>PAKE va SRP — parolni to'g'ridan-to'g'ri yubormasdan, matematik usullar bilan isbotlashga harakat
+              qiladi (offline hujum xavfini kamaytiradi).</li>
+            <li>Kerberos va SSO — bir marta parol orqali tiket olib, keyingi xizmatlarga shu tiket bilan kirish imkonini
+              beradi; bu jarayonda chiptalar va vaqt tamg'alari bilan himoya qilinadi.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Phishing -->
+      <section id="phishing" class="card section">
+        <h2>Phishing va ijtimoiy muhandislik</h2>
+        <p class="lead">Bu bo'limda siz talabalar bilan real hayot misollarini muhokama qilishingiz mumkin.</p>
+        <div class="grid grid--2">
+          <div>
+            <h3>Phishing xati elementlari</h3>
+            <ul class="bullet">
+              <li>Shoshilinchlik: "Hisobingiz bloklanadi, darhol kirishingiz kerak!"</li>
+              <li>Soxta manzil: link asl domen emas, lekin o'xshash</li>
+              <li>Shaxsiy ma'lumot so'rash: parol, karta, tasdiqlash kodi</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Interaktiv mashq</h3>
+            <p>Quyidagi xabar phishingmi yoki yo'qmi? Talabalardan ovoz berishni so'rang.</p>
+            <div class="scenario">
+              <p><strong>Xabar:</strong> "Hurmatli foydalanuvchi, bankingiz hisobida shubhali faoliyat
+                qayd etildi. 10 daqiqa ichida quyidagi havola orqali kirib, parolingizni tasdiqlang:
+                <code>https://bank-uz-secure.com/login</code>"</p>
+              <div class="scenario__actions">
+                <button class="scenario-btn" data-answer="phishing">Phishing</button>
+                <button class="scenario-btn" data-answer="legit">Normal</button>
+              </div>
+              <p id="scenario-feedback" class="scenario__feedback"></p>
+            </div>
+          </div>
+        </div>
+        <div class="phishing-examples">
+          <h3>Hozirda ko'p uchraydigan phishing misollari</h3>
+          <div class="phishing-examples__grid">
+            <div class="phishing-card">
+              <h4>1. Telegram / SMS orqali tasdiqlash kodi</h4>
+              <p class="phishing-card__message">
+                "Assalomu alaykum. Telegram akkauntingizga kirish uchun yuborilgan 6 xonali kodni bizga yozib yuboring,
+                aks holda hisobingiz o'chiriladi."
+              </p>
+              <ul class="bullet phishing-card__why">
+                <li>Rasmiy xizmatlar hech qachon <strong>tasdiqlash kodini boshqa joyga yuborishni so'ramaydi</strong>.</li>
+                <li>Hujumchi sizga kelgan kod bilan o'zi akkauntingizga kirishga harakat qilmoqda.</li>
+              </ul>
+            </div>
+            <div class="phishing-card">
+              <h4>2. Ijtimoiy tarmoq "support" sahifasi</h4>
+              <p class="phishing-card__message">
+                "Hurmatli foydalanuvchi, sizning Instagram akkauntingiz mualliflik huquqini buzmoqda. 30 daqiqa ichida
+                quyidagi havolaga kirib, login va parolingizni tasdiqlamasangiz, sahifangiz yopiladi:
+                <code>https://insta-help-center.com/verify</code>"
+              </p>
+              <ul class="bullet phishing-card__why">
+                <li>Soxta domen: <code>insta-help-center.com</code> rasmiy <code>instagram.com</code> emas.</li>
+                <li>Haqiqiy platformalar bunday masalani ilova ichida hal qiladi, parol so'ramaydi.</li>
+              </ul>
+            </div>
+            <div class="phishing-card">
+              <h4>3. Talabalar uchun "grant" va'dasi</h4>
+              <p class="phishing-card__message">
+                "Tabriklaymiz! Siz Xalqaro IT-grantni yutdingiz. Arizani yakunlash va stipendiya olish uchun
+                plastik kartangiz raqami va SMS orqali kelgan tasdiqlash kodini ushbu formaga kiriting:
+                <code>http://bit.ly/grant-form</code>"
+              </p>
+              <ul class="bullet phishing-card__why">
+                <li>Shubhali qisqa linklar (<code>bit.ly</code> va o'xshash) manbani yashiradi.</li>
+                <li>Hech qanday grant <strong>karta raqami va tasdiqlash kodini</strong> birdaniga so'ramaydi.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Defense -->
+      <section id="defense" class="card section">
+        <h2>Himoya: parol siyosati va backend amaliyoti</h2>
+        <div class="grid grid--2">
+          <div>
+            <h3>Server tomoni (backend)</h3>
+            <ul class="checklist">
+              <li>Parollarni matn ko'rinishida saqlamaslik</li>
+              <li>Zamonaviy xesh funksiyalari: bcrypt, scrypt, Argon2</li>
+              <li>Har bir parol uchun individual sol ishlatish</li>
+              <li>Rate-limit, lockout va audit loglar</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Foydalanuvchi tomoni</h3>
+            <ul class="checklist">
+              <li>Har xizmat uchun alohida parol</li>
+              <li>Kamida 12+ belgidan iborat murakkab parollar</li>
+              <li>2 faktorli autentifikatsiya</li>
+              <li>Parol menejerlardan foydalanish</li>
+            </ul>
+          </div>
+        </div>
+        <div class="policy-builder">
+          <h3>Parol siyosati konstruktori</h3>
+          <p class="policy-builder__intro">
+            Quyidagi variantlarni belgilab, siyosat qanchalik kuchli ekanini baholang.
+          </p>
+          <div class="policy-builder__options">
+            <label><input type="checkbox" data-score="2" id="pb-len"> Minimal uzunlik 12 belgi</label>
+            <label><input type="checkbox" data-score="1" id="pb-variety"> Katta-kichik harf, raqam va belgilar majburiy</label>
+            <label><input type="checkbox" data-score="2" id="pb-2fa"> 2 faktorli autentifikatsiya majburiy</label>
+            <label><input type="checkbox" data-score="1" id="pb-unique"> Har servis uchun noyob parol</label>
+            <label><input type="checkbox" data-score="1" id="pb-manager"> Parol menejeridan foydalanish tavsiya etiladi</label>
+          </div>
+          <p class="policy-builder__label" id="policy-score-label">Kuch darajasi: belgilanmagan</p>
+          <p class="policy-builder__detail" id="policy-score-detail"></p>
+          <div class="password-generator">
+            <h4>Xavfsiz parol generatori</h4>
+            <p class="password-generator__hint">
+              Tanlangan siyosatga mos parol yarating. Parol brauzer ichida generatsiya qilinadi.
+            </p>
+            <div class="password-generator__controls">
+              <button id="pw-generate" class="code-run password-generator__button">Parol generatsiya qil</button>
+              <input id="pw-generated" class="password-generator__field" type="text" readonly>
+              <button id="pw-copy" class="password-generator__copy">Nusxa olish</button>
+            </div>
+            <p id="pw-generated-explain" class="password-generator__explain"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lab -->
+      <section id="lab" class="card section">
+        <h2>Amaliy laboratoriya: zaif login formasini tahlil qilish</h2>
+        <p class="lead">Quyidagi login formasini birgalikda tahlil qiling va kamchiliklarni toping.</p>
+        <div class="grid grid--2">
+          <div>
+            <form id="lab-login" class="login-form">
+              <h3>Demo login</h3>
+              <label>Login:
+                <input type="text" id="lab-username" placeholder="talaba1">
+              </label>
+              <label>Parol:
+                <input type="password" id="lab-password" placeholder="123456">
+              </label>
+              <button type="submit">Kirish</button>
+              <p id="lab-message" class="login-form__message"></p>
+            </form>
+          </div>
+          <div>
+            <h3>Tahlil uchun savollar</h3>
+            <ol class="numbered">
+              <li>Parol siyosati bormi? Minimal uzunlik va murakkablik?</li>
+              <li>Necha marta noto'g'ri kiritish mumkin? Bloklash mexanizmi bormi?</li>
+              <li>Backend parolni qanday saqlaydi deb o'ylaysiz?</li>
+              <li>HTTPS ishlatilmasa, bu forma qanday xatarga olib keladi?</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz -->
+      <section id="quiz" class="card section">
+        <h2>Mini test (5 ta savol)</h2>
+        <p>Mavzuni yakuniy qisqa baholash uchun ishlating.</p>
+        <div id="quiz-container"></div>
+        <button id="quiz-check">Natijani ko'rish</button>
+        <p id="quiz-result" class="quiz__result"></p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Kriptografik protokollar (amaliy) &mdash; Parol bo'yicha hujumlar</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
